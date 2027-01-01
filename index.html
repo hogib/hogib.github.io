@@ -3,14 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="H. Oğuz Bolat: low-level code for seismic and geodetic data.">
+<meta name="description" content="H. Oğuz Bolat: deep learning on edge hardware, for GNSS and seismic time series and for underwater vehicles.">
 <title>Oğuz Bolat</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
 <style>
-/* Layout: one plain monospace column, read like a man page. Section names flush left, body indented. */
+/* Layout: one column, read like a man page. Section names and labels in monospace, prose in a proportional face. */
 :root{ color-scheme:light;
   --bg:#fbfbf8; --fg:#1b1d1c; --dim:#6a6f6b; --rule:#dcded9; --link:#1f5aa6; --mark:#9b3d1c;
   --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111312; --fg:#d6d9d4; --dim:#858b86; --rule:#272b29; --link:#7fb0ec; --mark:#e08a63; color-scheme:dark}}
@@ -51,83 +55,186 @@ td{padding:1px 2ch 1px 0;vertical-align:top}
 td:first-child{color:var(--dim);white-space:nowrap}
 .tbl{overflow-x:auto}
 
+/* Prose in the proportional face; labels stay monospace. */
+.ind p, dd, .ind li, td + td, .tag, .body{font-family:var(--sans);font-size:16px;line-height:1.6}
+dl dt{font-family:var(--sans);font-size:16px}
+dt .meta, .meta{font-family:var(--mono);font-size:13px;color:var(--dim);font-weight:400}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px}
+.head h1{margin:0}
+.theme{font:inherit;font-size:13px;background:none;border:1px solid var(--rule);color:var(--dim);padding:1px 1ch;cursor:pointer;border-radius:0}
+.theme:hover{color:var(--fg);border-color:var(--dim)}
+.theme:focus-visible, summary:focus-visible{outline:1px dashed var(--link);outline-offset:2px}
+
+/* Projects: one collapsible entry each. */
+.proj details{border-top:1px solid var(--rule)}
+.proj details:last-child{border-bottom:1px solid var(--rule)}
+.proj summary{cursor:pointer;list-style:none;padding:9px 0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1ch}
+.proj summary::-webkit-details-marker{display:none}
+.proj summary::before{content:"+";color:var(--dim);flex:none;width:2ch}
+.proj details[open] > summary::before{content:"\2212"}
+.proj summary:hover .name{text-decoration:underline}
+.name{font-weight:600}
+.tag{flex-basis:100%;padding-left:3ch;color:var(--dim)}
+.body{padding:2px 0 16px 3ch}
+.body > *{margin:0 0 10px}
+.body > :last-child{margin-bottom:0}
+.logo{display:block;height:40px;width:auto;margin:4px 0 12px}
+.logo-d{display:none}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .logo-l{display:none}
+  :root:not([data-theme="light"]) .logo-d{display:block}}
+:root[data-theme="dark"] .logo-l{display:none}
+:root[data-theme="dark"] .logo-d{display:block}
+.links{font-family:var(--mono);font-size:13px}
+.fig{margin:4px 0 12px}
+.fig img{display:block;max-width:100%;height:auto;border:1px solid var(--rule)}
+.fig figcaption{font-size:13px;line-height:1.5;color:var(--dim);margin-top:5px}
+
 .cmd::before{content:"$ ";color:var(--dim)}
 footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:6px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
-@media (max-width:520px){ body{font-size:14px} .ind{padding-left:2ch} dd{margin-left:2ch} }
+@media (max-width:520px){ body{font-size:14px} .ind{padding-left:2ch} dd{margin-left:2ch} .tag{padding-left:2ch} .body{padding-left:2ch} }
 </style>
 </head>
 <body>
 <main>
   <div class="top"><span>BOLAT(1)</span><span>User Commands</span><span>BOLAT(1)</span></div>
 
-  <h1>H. Oğuz Bolat</h1>
+  <div class="head"><h1>H. Oğuz Bolat</h1><button class="theme" id="theme" type="button" hidden aria-label="Switch colour theme"></button></div>
   <p class="sub">geomatics engineering undergrad · yıldız technical university · istanbul</p>
 
   <h2>NAME</h2>
   <div class="ind">
-    <p>hogib — writes low-level code for seismic and geodetic data. Likes C, hand-rolled neural nets, and computers.</p>
+    <p>hogib — trains neural networks and writes the low-level code that runs them on small machines. Likes C, hand-rolled neural nets, and computers.</p>
   </div>
 
   <h2>DESCRIPTION</h2>
   <div class="ind">
-    <p>I work on earthquake detection and GNSS time series, mostly from the systems side: data pipelines, inference without ML runtimes, SIMD kernels on ARM boards. Interested in systems architecture, neural networks and computer vision.</p>
+    <p>I work on applied deep learning and its deployment on edge hardware: learned models for geophysical time series, mostly GNSS positions and continuous seismic waveforms, and software for small underwater vehicles. Also on evaluation methods that reflect how a model behaves in use.</p>
   </div>
 
   <h2>RESEARCH</h2>
   <div class="ind">
     <dl>
       <div>
-        <dt>ayzek: real-time detection pipeline and operating-point replay protocol <span class="meta">[submitting, Computers &amp; Geosciences]</span></dt>
-        <dd>Detection on Turkish broadband stations, with a replay protocol for picking and checking the operating point on archived data.</dd>
+        <dt>Generating GNSS Position Time Series at Unobserved Locations with a Conditional Diffusion Model <span class="meta">[submitted, GPS Solutions]</span></dt>
+        <dd>H. O. Bolat, H. Ersoy.</dd>
       </div>
       <div>
-        <dt>Virtual GNSS stations from neighbours with a conditional diffusion model <span class="meta">[in progress]</span></dt>
-        <dd>Generating displacement series at a target site from surrounding stations. California and Türkiye.</dd>
+        <dt>Effects of Common-Mode Filtering on Transient Signals in Daily GNSS Position Time Series and an Evaluation of Classical and Learned Filters in Cascadia <span class="meta">[submitted, Jeodezi ve Jeoinformasyon Dergisi]</span></dt>
+        <dd>H. O. Bolat, Z. N. Arslan.</dd>
       </div>
       <div>
-        <dt>Discussion of Kaushal et al. (2025), Soil Dyn. Earthq. Eng. <span class="meta">[sent to editors]</span></dt>
-        <dd>Co-authored critique of an RNN-LSTM earthquake prediction paper.</dd>
+        <dt>Scene-Based Data Splitting and Classification of Potential Microplastic Sources in Forward-Looking Sonar Images <span class="meta">[submitted, Signal, Image and Video Processing]</span></dt>
+        <dd>H. O. Bolat, S. Çimen, B. Bolat.</dd>
+      </div>
+      <div>
+        <dt>Ayzek: A Lightweight Detection Pipeline for Earthquake Early Warning and Its Evaluation on Three Seismic Networks <span class="meta">[in preparation]</span></dt>
+        <dd>H. O. Bolat, S. Çimen, B. Bolat, T. Yıldırım.</dd>
+      </div>
+      <div>
+        <dt>Scene-Aware Evaluation and Embedded Deployment of Lightweight Marine Debris Detection in Forward-Looking Sonar Images <span class="meta">[in preparation]</span></dt>
+        <dd>H. O. Bolat, S. Çimen, B. Bolat.</dd>
+      </div>
+      <div>
+        <dt>Hangar: A Lightweight Module System for Small Underwater Vehicles, With a Provenance-Recorded Learning Loop <span class="meta">[in preparation]</span></dt>
+        <dd>H. O. Bolat, H. Ersoy.</dd>
+      </div>
+      <div>
+        <dt>electric-eye: Real-Time Image Enhancement and Low-Latency Video Transport for Remotely Operated Underwater Vehicles <span class="meta">[in preparation]</span></dt>
+        <dd>H. O. Bolat, H. Ersoy.</dd>
       </div>
     </dl>
   </div>
 
   <h2>PROJECTS</h2>
+  <div class="ind proj">
+      <details open>
+        <summary><span class="name">ayzek</span> <span class="lang">C++23</span><span class="tag">Earthquake early warning that runs on a Raspberry Pi.</span></summary>
+        <div class="body">
+          <p>Real-time earthquake early warning pipeline: detection, multi-station association, location and magnitude. Inference is hand-written, with no ML runtime; four Raspberry Pi 4 cores sustain <span class="num">52</span> stations. Named after a budgie.</p>
+          <p class="links"><a href="https://github.com/hogib/ayzek">source</a> <span class="meta">·</span> <a href="https://doi.org/10.5281/zenodo.23672495">doi:10.5281/zenodo.23672495</a></p>
+        </div>
+      </details>
+      <details open>
+        <summary><span class="name">hangar</span> <span class="lang">C</span><span class="tag">Module system for small underwater vehicles.</span></summary>
+        <div class="body">
+          <img class="logo logo-l" src="assets/hangar-light.svg" alt="hangar logo"><img class="logo logo-d" src="assets/hangar-dark.svg" alt="" aria-hidden="true">
+          <p>Shared-memory messaging and a supervised learning loop on the vehicle itself. In bench tests on a BlueROV2's Raspberry Pi 5, 256-byte messages were delivered in a median of <span class="num">5.6 µs</span>, against <span class="num">35.9 µs</span> for ROS 2 Fast DDS.</p>
+          <p class="links"><a href="https://github.com/hogib/hangar">source</a> <span class="meta">·</span> <a href="https://doi.org/10.5281/zenodo.24084277">doi:10.5281/zenodo.24084277</a></p>
+        </div>
+      </details>
+      <details open>
+        <summary><span class="name">electric-eye</span> <span class="lang">C99</span><span class="tag">Real-time image enhancement and video transport for underwater vehicles.</span></summary>
+        <div class="body">
+          <img class="logo logo-l" src="assets/electric-eye-light.svg" alt="electric-eye logo"><img class="logo logo-d" src="assets/electric-eye-dark.svg" alt="" aria-hidden="true">
+          <p>Real-time image enhancement and H.264/RTP video transport for underwater vehicles. Transport latency at 640×480 fell from <span class="num">70.4 ms</span> to <span class="num">3.8 ms</span>, measured over loopback. All my computer vision work is called electric eye.</p>
+          <p class="links"><a href="https://github.com/hogib/electric-eye">source</a> <span class="meta">·</span> <a href="https://doi.org/10.5281/zenodo.24085244">doi:10.5281/zenodo.24085244</a></p>
+        </div>
+      </details>
+      <details open>
+        <summary><span class="name">sonar_edge</span> <span class="lang">Python, C11</span><span class="tag">Marine debris detection in sonar images, on a Raspberry Pi.</span></summary>
+        <div class="body">
+          <figure class="fig">
+            <img src="assets/sonar_edge-scenes.png" width="1310" height="514" loading="lazy" alt="Four annotated forward-looking sonar frames with boxes around bottles, a tire and a wall.">
+            <figcaption>How the data is split: frames 18, 187 and 151 show the same scene and stay on one side of the train/test boundary; frame 124 is a different scene. Red: bottle, blue: tire, grey: wall. Sonar frames from the Marine Debris FLS datasets (Valdenegro-Toro, CC BY-NC-SA 4.0).</figcaption>
+          </figure>
+          <p>Marine debris detection in forward-looking sonar, deployed as a dependency-free int8 runtime: <span class="num">20.3 ms</span> per frame on one Raspberry Pi 4 core, <span class="num">2.3 MB</span> of memory.</p>
+          <p class="links"><a href="https://github.com/hogib/sonar_edge">source</a> <span class="meta">·</span> <a href="https://github.com/hogib/MCNN">companion classifier: MCNN</a></p>
+        </div>
+      </details>
+      <details open>
+        <summary><span class="name">imonet</span> <span class="lang">Python</span><span class="tag">GNSS position series for places that have no station.</span></summary>
+        <div class="body">
+          <figure class="fig">
+            <img src="assets/imonet-network.png" style="max-width:340px" loading="lazy" alt="Map of GNSS stations in California: 1,078 used for training and 173 held out.">
+            <figcaption>The California network: 1,078 stations used in training and 173 held out.</figcaption>
+          </figure>
+          <p>Conditional diffusion model that generates daily GNSS position series at locations without a station, from the surrounding stations. Developed on a <span class="num">1,251</span>-station California network with <span class="num">173</span> stations held out, then tested on Türkiye without retraining.</p>
+          <p class="links"><a href="https://github.com/hogib/imonet">source</a></p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="name">gnssdl</span> <span class="lang">Python</span><span class="tag">How much real signal do GNSS noise filters throw away?</span></summary>
+        <div class="body">
+          <p>Benchmark of how much real deformation signal is lost when network filters remove noise from daily GNSS series, over <span class="num">472</span> stations in the Pacific Northwest. Covers classical and learned filters and can audit your own.</p>
+          <p class="links"><a href="https://github.com/hogib/gnssdl">source</a></p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="name">tdvms-pull</span> <span class="lang">Python</span><span class="tag">Bulk downloader for Turkish seismic waveform data.</span></summary>
+        <div class="body">
+          <p>Bulk-downloads seismic waveform data from AFAD's TDVMS portal, which answers each request by email, one at a time. Unattended, resumable, with a terminal UI for planning on a station map.</p>
+          <p class="links"><a href="https://github.com/hogib/tdvms-pull">source</a></p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="name">LINA</span> <span class="lang">C++23</span><span class="tag">A free clip-launching DAW for Linux.</span></summary>
+        <div class="body">
+          <img class="logo logo-l" src="assets/deadlina-light.svg" alt="LINA logo"><img class="logo logo-d" src="assets/deadlina-dark.svg" alt="" aria-hidden="true">
+          <p>“Lina is not Ableton”: a digital audio workstation built around a grid of clips launched in time with each other, linked to a linear timeline. Early implementation: it starts and plays sound, with no clips on screen yet.</p>
+          <p class="links"><a href="https://github.com/hogib/deadlina">source</a></p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="name">ssh-holdem</span> <span class="lang">Go</span><span class="tag">Texas Hold'em over SSH.</span></summary>
+        <div class="body">
+          <p>Multiplayer Texas Hold'em server you play in your terminal. No install, no account: ssh in and take a seat.</p>
+          <p class="links"><a href="https://github.com/hogib/ssh-holdem">source</a></p>
+        </div>
+      </details>
+  </div>
+
+  <h2>ALSO</h2>
   <div class="ind">
-    <dl>
-      <div>
-        <dt><a href="https://github.com/hogib">ayzek</a> <span class="lang">C++23</span></dt>
-        <dd>Earthquake early warning on Raspberry Pi 4/5. CNN–BiLSTM–attention detector, multi-station event declaration, magnitude and location. Models written by hand with no ML library; AArch64 NEON kernels. Named after a budgie.</dd>
-      </div>
-      <div>
-        <dt>sismokaos-models <span class="lang">Python</span></dt>
-        <dd>Dual-channel (waveform + spectrogram) CNN/LSTM models for detection, magnitude, forecasting and ground motion on real waveform data.</dd>
-      </div>
-      <div>
-        <dt>sismokaos-cli <span class="lang">Rust</span></dt>
-        <dd>Preprocessing and feature extraction from miniSEED.</dd>
-      </div>
-      <div>
-        <dt>gnssdl <span class="lang">Python</span></dt>
-        <dd>GNSS time-series tooling; network filter benchmark across <span class="num">~1,250</span> stations.</dd>
-      </div>
-      <div>
-        <dt>geolab</dt>
-        <dd>Terminal geodesy calculator that shows its intermediate steps.</dd>
-      </div>
-      <div>
-        <dt><a href="https://github.com/hogib">electric-eye</a> <span class="lang">C</span></dt>
-        <dd>V4L2 real-time camera effects and recording daemon for an underwater ROV. All my computer vision work is called electric eye.</dd>
-      </div>
-      <div>
-        <dt><a href="https://github.com/hogib">cconv</a> <span class="lang">C</span></dt>
-        <dd>Image manipulation CLI.</dd>
-      </div>
-      <div>
-        <dt><a href="https://github.com/hogib">ssh-holdem</a> <span class="lang">Go</span></dt>
-        <dd>Multiplayer Texas Hold'em server you play over SSH.</dd>
-      </div>
-    </dl>
+    <ul>
+      <li><a href="https://github.com/hogib/etas_forecasting">etas_forecasting</a>: space-time ETAS model for the AFAD catalog of Türkiye.</li>
+      <li><a href="https://github.com/hogib/uie_bench">uie_bench</a>: underwater image enhancement benchmarked on a Raspberry Pi 4 CPU.</li>
+      <li><a href="https://github.com/hogib/rivernet">rivernet</a>: a U-Net that segments rivers in Sentinel-2 imagery.</li>
+      <li><a href="https://github.com/hogib/cconv">cconv</a>: dependency-free image manipulation and convolution CLI in C.</li>
+      <li><a href="https://github.com/hogib/geolab">geolab</a>: terminal geodesy calculator that shows its intermediate steps.</li>
+    </ul>
   </div>
 
   <h2>EXPERIENCE</h2>
@@ -145,13 +252,19 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:6px;color:va
     </dl>
   </div>
 
+  <h2>EDUCATION</h2>
+  <div class="ind">
+    <p>BSc in Geomatics Engineering, Yıldız Technical University, Istanbul <span class="meta">[2024–]</span></p>
+  </div>
+
   <h2>TOOLCHAIN</h2>
   <div class="ind tbl">
     <table>
-      <tr><td>lang</td><td>C, C++23, Rust, Go, Python</td></tr>
-      <tr><td>sys</td><td>Linux, Bash, Awk, Git, Meson/Ninja, uv, Raspberry Pi, ARM NEON, LaTeX</td></tr>
-      <tr><td>ml</td><td>PyTorch, TensorFlow, CNN, LSTM, Transformer, U-Net, LightGBM, scikit-learn</td></tr>
-      <tr><td>geo</td><td>ObsPy, FDSN/miniSEED, GNSS time series, QGIS, Sentinel-2</td></tr>
+      <tr><td>lang</td><td>C, C++, Python, Rust, Go, Bash</td></tr>
+      <tr><td>sys</td><td>Linux, Git, CMake, Meson, uv, LaTeX</td></tr>
+      <tr><td>edge</td><td>int8 inference, ARM NEON, Raspberry Pi, shared-memory IPC, V4L2, H.264/RTP, MAVLink/ArduSub</td></tr>
+      <tr><td>ml</td><td>PyTorch, TensorFlow, CNN, LSTM, Transformer, U-Net, diffusion models, LightGBM, scikit-learn</td></tr>
+      <tr><td>geo</td><td>GNSS time series, ObsPy, FDSN/miniSEED, QGIS, Sentinel-2</td></tr>
       <tr><td>speaks</td><td>Turkish (native), English (B2)</td></tr>
     </table>
   </div>
@@ -161,11 +274,25 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:6px;color:va
     <ul>
       <li><a href="https://github.com/hogib">github.com/hogib</a></li>
       <li><a href="https://www.linkedin.com/in/hogibolat/">linkedin.com/in/hogibolat</a></li>
+      <li><a href="https://orcid.org/0009-0000-8522-7746">orcid.org/0009-0000-8522-7746</a></li>
       <li>hoguzbolat@gmail.com</li>
     </ul>
   </div>
 
-  <footer><span>hogib</span><span>October 2026</span><span>BOLAT(1)</span></footer>
+  <footer><span>hogib</span><span>January 2027</span><span>BOLAT(1)</span></footer>
 </main>
+<script>
+(function(){
+  var b=document.getElementById("theme"), r=document.documentElement;
+  function cur(){return r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+  function label(){b.textContent=cur()==="dark"?"light mode":"dark mode"}
+  b.hidden=false; label();
+  b.addEventListener("click",function(){
+    var n=cur()==="dark"?"light":"dark"; r.dataset.theme=n;
+    try{localStorage.setItem("theme",n)}catch(e){}
+    label();
+  });
+})();
+</script>
 </body>
 </html>
